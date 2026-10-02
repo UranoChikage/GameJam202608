@@ -1025,7 +1025,7 @@ Transform:
   m_GameObject: {fileID: 9086215215802611577}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.443}
+  m_LocalPosition: {x: 0, y: 0, z: -0.137}
   m_LocalScale: {x: 1, y: 0.51641595, z: 1.8804493}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1042,10 +1042,10 @@ Light:
   serializedVersion: 12
   m_Type: 0
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 10
+  m_Intensity: 35
   m_Range: 1037.9996
-  m_SpotAngle: 108.540825
-  m_InnerSpotAngle: 83.90413
+  m_SpotAngle: 53.84636
+  m_InnerSpotAngle: 16.77913
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
     m_Type: 0
@@ -1087,7 +1087,7 @@ Light:
   m_BounceIntensity: 1
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 0, y: 1e-45, z: 0, w: 4.748375e-38}
+  m_BoundingSphereOverride: {x: 1.540744e-33, y: 7.34746e-40, z: 2.0514e-41, w: 773.13007}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
