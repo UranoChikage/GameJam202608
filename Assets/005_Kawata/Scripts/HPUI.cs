@@ -10,11 +10,11 @@ public class health : MonoBehaviour
 
     private void Start()
     {
-        UpdateHPUI();
+     //   UpdateHPUI();
     }
     private void Update()
     {
-        UpdateHPUI();
+      //  UpdateHPUI();
     }
     private void UpdateHPUI()
     {

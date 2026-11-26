@@ -21,6 +21,18 @@ public class FPSCameraController : MonoBehaviour
 
     [Header("ジャンプ")]
     [SerializeField] private float jumpForce = 5f;
+    [Tooltip("地面を離れてからジャンプを受け付ける猶予時間（コヨーテタイム）")]
+    [SerializeField, Min(0f)] private float coyoteTime = 0.12f;
+    [Tooltip("着地前に押したジャンプを覚えておく時間（先行入力）")]
+    [SerializeField, Min(0f)] private float jumpBufferTime = 0.12f;
+    [Tooltip("上昇中の重力倍率（上げると最高到達点が下がる）")]
+    [SerializeField, Min(0f)] private float riseGravityMultiplier = 1f;
+    [Tooltip("落下中の重力倍率（大きいほどストンと落ちる）")]
+    [SerializeField, Min(0f)] private float fallGravityMultiplier = 2.5f;
+    [Tooltip("上昇中にジャンプボタンを離したときの重力倍率（小ジャンプ用）")]
+    [SerializeField, Min(0f)] private float lowJumpGravityMultiplier = 2.5f;
+    [Tooltip("最大落下速度")]
+    [SerializeField, Min(0f)] private float maxFallSpeed = 25f;
 
     [Header("しゃがみ")]
     [SerializeField] private float crouchHeight = 1f;
@@ -45,6 +57,13 @@ public class FPSCameraController : MonoBehaviour
     private Vector3 moveInput;
     private bool isGrounded;
     private bool jumpRequested;
+    private bool jumpHeld;
+    // 自分のジャンプで上昇中か（ノックバックの打ち上げには小ジャンプ重力をかけない）
+    private bool isJumpRising;
+    private float coyoteTimer;
+    private float jumpBufferTimer;
+    // ジャンプ直後は接地判定の球がまだ地面に触れているため、一瞬だけ接地を無視する
+    private float groundIgnoreTimer;
     private bool isCrouching;
     private Vector3 knockbackVelocity;
     private IMovingPlatform currentPlatform;
@@ -129,7 +148,11 @@ public class FPSCameraController : MonoBehaviour
             Vector3.ClampMagnitude(direction, 1f);
 
         // 接地判定
+        if (groundIgnoreTimer > 0f)
+            groundIgnoreTimer -= Time.deltaTime;
+
         isGrounded =
+            groundIgnoreTimer <= 0f &&
             groundCheck != null &&
             Physics.CheckSphere(
                 groundCheck.position,
@@ -137,11 +160,30 @@ public class FPSCameraController : MonoBehaviour
                 groundMask
             );
 
+        // コヨーテタイム：接地中は猶予をリセット、離れたら減らす
+        if (isGrounded)
+            coyoteTimer = coyoteTime;
+        else
+            coyoteTimer -= Time.deltaTime;
+
+        // ジャンプ先行入力
+        if (keyboard.spaceKey.wasPressedThisFrame)
+            jumpBufferTimer = jumpBufferTime;
+        else
+            jumpBufferTimer -= Time.deltaTime;
+
+        jumpHeld = keyboard.spaceKey.isPressed;
+
         // ジャンプ
-        if (isGrounded &&
-            keyboard.spaceKey.wasPressedThisFrame)
+        if (jumpBufferTimer > 0f &&
+            coyoteTimer > 0f &&
+            !jumpRequested)
         {
             jumpRequested = true;
+            jumpBufferTimer = 0f;
+            coyoteTimer = 0f;
+            groundIgnoreTimer = 0.15f;
+            isGrounded = false;
         }
 
         // 左Ctrlを押している間しゃがむ
@@ -156,6 +198,7 @@ public class FPSCameraController : MonoBehaviour
         Move();
         Rotate();
         Jump();
+        ApplyExtraGravity();
         HandleFootsteps();
     }
 
@@ -288,6 +331,42 @@ public class FPSCameraController : MonoBehaviour
         Vector3 velocity = rb.linearVelocity;
         velocity.y = jumpForce;
         rb.linearVelocity = velocity;
+
+        isJumpRising = true;
+    }
+
+    private void ApplyExtraGravity()
+    {
+        if (isGrounded || !rb.useGravity)
+            return;
+
+        float velocityY = rb.linearVelocity.y;
+
+        float multiplier;
+
+        if (velocityY <= 0f)
+            isJumpRising = false;
+
+        if (velocityY < 0f)
+            multiplier = fallGravityMultiplier;
+        else if (isJumpRising && !jumpHeld)
+            multiplier = lowJumpGravityMultiplier;
+        else
+            multiplier = riseGravityMultiplier;
+
+        // Rigidbody標準の重力(1倍)に上乗せする分だけ加える
+        rb.AddForce(
+            Physics.gravity * (multiplier - 1f),
+            ForceMode.Acceleration
+        );
+
+        // 落下速度の上限
+        if (rb.linearVelocity.y < -maxFallSpeed)
+        {
+            Vector3 velocity = rb.linearVelocity;
+            velocity.y = -maxFallSpeed;
+            rb.linearVelocity = velocity;
+        }
     }
 
     private void ApplyPitch()

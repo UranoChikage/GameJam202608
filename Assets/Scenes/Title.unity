@@ -562,6 +562,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3404371102266144346, guid: 2e69c96be7d728849944e77df741165f, type: 3}
+      propertyPath: footstepVolume
+      value: 0.05
+      objectReference: {fileID: 0}
     - target: {fileID: 5272464833395347518, guid: 2e69c96be7d728849944e77df741165f, type: 3}
       propertyPath: m_Name
       value: Gamemanager
