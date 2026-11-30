@@ -202,12 +202,12 @@ MonoBehaviour:
   audioSource: {fileID: 0}
   detectSound: {fileID: 0}
   animator: {fileID: 0}
-  patrolSpeed: 0.2
-  chaseSpeed: 3
+  patrolSpeed: 0.5
+  chaseSpeed: 5
   viewDistance: 10
-  viewAngle: 120
-  searchDuration: 0.2
-  foundMaxStopTime: 3
+  viewAngle: 240
+  searchDuration: 1
+  foundStopTime: 4
   foundTurnSpeed: 8
   attackDamage: 1
   attackCooldown: 1
