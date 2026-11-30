@@ -38,9 +38,18 @@ public class ChaseState : IEnemyState
     private bool isFinding;   // 発見アニメ中（立ち止まっている）
     private float foundTimer;
 
+    /// <summary>true の間は見失っても諦めず、プレイヤーの位置へ向かい続ける（警報など）</summary>
+    public bool Relentless { get; set; }
+
+    public ChaseState(bool relentless = false)
+    {
+        Relentless = relentless;
+    }
+
     public void Enter(EnemyAI enemy)
     {
         enemy.agent.speed = enemy.chaseSpeed;
+        enemy.RaiseAlert();               // 見つかるたびに目のライトが1段階明るくなる
         enemy.SetLightColor(Color.red);
         enemy.PlayDetectSound();
         enemy.PlayFoundAnimation();
@@ -71,7 +80,7 @@ public class ChaseState : IEnemyState
             enemy.SetAgentStopped(false);
         }
 
-        if (enemy.CanSeePlayer())
+        if (Relentless || enemy.CanSeePlayer())
         {
             // 距離チェックはせず、常にプレイヤーへ向かって走らせる（衝突はOnCollisionEnterで検知）
             if (enemy.agent.isOnNavMesh)

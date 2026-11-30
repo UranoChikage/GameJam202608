@@ -75,7 +75,8 @@ public sealed class ChatNovelController : MonoBehaviour
 
     private void Update()
     {
-        if (canAdvance && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        // 左クリック / A(×)
+        if (canAdvance && GameInput.AdvancePressed)
         {
             ShowNextMessage();
         }

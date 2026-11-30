@@ -89,8 +89,8 @@ public class PlayerScript : MonoBehaviour
     {
         CheckInteractable();
 
-        if (Keyboard.current != null &&
-         Keyboard.current.eKey.wasPressedThisFrame)
+        // E / X(□)
+        if (GameInput.InteractPressed)
         {
             if (currentInteractable != null)
             {
@@ -102,11 +102,10 @@ public class PlayerScript : MonoBehaviour
             }
         }
 
-        if (Keyboard.current != null &&
-            Keyboard.current.fKey.wasPressedThisFrame)
+        // F / Y(△)
+        if (GameInput.PickUpPressed)
         {
             DropOrPickUp();
-            Debug.Log("Fキーを押しました");
         }
     }
 

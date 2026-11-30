@@ -400,7 +400,7 @@ MonoBehaviour:
   container: {fileID: 7820866545395346827}
   t: 0.87
   duration: 30
-  offset: {x: 3.5, y: 0.15, z: -29}
+  offset: {x: 0, y: 0.15, z: 0}
   rotationSmoothSpeed: 20
 --- !u!54 &6671723369620515977
 Rigidbody:

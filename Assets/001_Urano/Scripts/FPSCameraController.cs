@@ -128,29 +128,12 @@ public class FPSCameraController : MonoBehaviour
         if (dirController == null)
             return;
 
-        Keyboard keyboard = Keyboard.current;
-
-        if (keyboard == null)
-            return;
-
-        float horizontal = 0f;
-        float vertical = 0f;
-
-        if (keyboard.aKey.isPressed)
-            horizontal -= 1f;
-
-        if (keyboard.dKey.isPressed)
-            horizontal += 1f;
-
-        if (keyboard.sKey.isPressed)
-            vertical -= 1f;
-
-        if (keyboard.wKey.isPressed)
-            vertical += 1f;
+        // キーボード(WASD)・左スティックどちらでも
+        Vector2 input = GameInput.MoveValue;
 
         Vector3 direction =
-            dirController.GetFlatForward() * vertical +
-            dirController.GetFlatRight() * horizontal;
+            dirController.GetFlatForward() * input.y +
+            dirController.GetFlatRight() * input.x;
 
         moveInput =
             Vector3.ClampMagnitude(direction, 1f);
@@ -175,12 +158,12 @@ public class FPSCameraController : MonoBehaviour
             coyoteTimer -= Time.deltaTime;
 
         // ジャンプ先行入力
-        if (keyboard.spaceKey.wasPressedThisFrame)
+        if (GameInput.JumpPressed)
             jumpBufferTimer = jumpBufferTime;
         else
             jumpBufferTimer -= Time.deltaTime;
 
-        jumpHeld = keyboard.spaceKey.isPressed;
+        jumpHeld = GameInput.JumpHeld;
 
         // ジャンプ
         if (jumpBufferTimer > 0f &&
@@ -194,9 +177,8 @@ public class FPSCameraController : MonoBehaviour
             isGrounded = false;
         }
 
-        // 左Ctrlを押している間しゃがむ
-        isCrouching =
-            keyboard.leftCtrlKey.isPressed;
+        // 左Ctrl / B(○) を押している間しゃがむ
+        isCrouching = GameInput.CrouchHeld;
     }
 
     private void FixedUpdate()

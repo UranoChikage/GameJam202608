@@ -11,6 +11,12 @@ public class DirController : MonoBehaviour
 
     [Header("感度設定")]
     [SerializeField] private float mouseSensitivity = 150f;
+    [Tooltip("右スティックを倒しきったときの回転速度（度/秒）")]
+    [SerializeField] private float stickSensitivity = 180f;
+    [SerializeField] private bool invertY = false;
+
+    // 旧 Input Manager の Mouse X/Y（感度0.1）× 60fps 時と同じ振り幅にするための係数
+    private const float MouseScale = 0.1f / 60f;
 
     [Header("上下(Pitch)の可動範囲")]
     [SerializeField] private float minPitch = -85f;
@@ -52,11 +58,21 @@ public class DirController : MonoBehaviour
 
     private void ReadInput()
     {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity * Time.deltaTime;
+        // ポーズ中（timeScale 0）は視点を動かさない
+        if (Time.timeScale <= 0f)
+            return;
 
-        Yaw += mouseX;
-        Pitch -= mouseY;
+        // マウス：フレームの移動量そのまま（fps に左右されない）
+        Vector2 look = GameInput.LookMouseDelta * mouseSensitivity * MouseScale;
+
+        // 右スティック：傾き × 秒速
+        look += GameInput.LookStickValue * stickSensitivity * Time.deltaTime;
+
+        if (invertY)
+            look.y = -look.y;
+
+        Yaw += look.x;
+        Pitch -= look.y;
         Pitch = Mathf.Clamp(Pitch, minPitch, maxPitch);
 
         // Yawは0〜360度に正規化（任意）

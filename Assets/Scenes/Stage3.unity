@@ -425,7 +425,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 6f6feb46da11c2943b7e6218c1e466f4, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 233c4e95ead16274fa42ac0a14dc89d6, type: 2}
   m_BuildHeightMesh: 0
 --- !u!4 &78181368
 Transform:
@@ -2140,18 +2140,6 @@ PrefabInstance:
     - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
       propertyPath: duration
       value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
-      propertyPath: offset.x
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
-      propertyPath: offset.y
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
-      propertyPath: offset.z
-      value: -48
       objectReference: {fileID: 0}
     - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
       propertyPath: m_Enabled
@@ -6679,18 +6667,6 @@ PrefabInstance:
     - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
       propertyPath: duration
       value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
-      propertyPath: offset.x
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
-      propertyPath: offset.y
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
-      propertyPath: offset.z
-      value: -60
       objectReference: {fileID: 0}
     - target: {fileID: 357687518175905922, guid: 37654ceda27543d47b7b1be0419fcf67, type: 3}
       propertyPath: m_Enabled

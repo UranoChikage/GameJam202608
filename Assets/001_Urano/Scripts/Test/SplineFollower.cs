@@ -15,6 +15,7 @@ public class SplineFollower : MonoBehaviour, IMovingPlatform
     [SerializeField]
     float duration = 5f; // 1周にかかる秒数（再生中のみ使用）
 
+    [Tooltip("スプラインからのずらし（ワールド座標）。普通はレールから少し浮かせる Y だけ")]
     [SerializeField]
     Vector3 offset = Vector3.zero;
 
@@ -62,7 +63,9 @@ public class SplineFollower : MonoBehaviour, IMovingPlatform
         }
 
         // Splineの計算をする核心部分
-        container[0].Evaluate(t, out float3 pos, out float3 tangent, out float3 up);
+        // SplineContainer.Evaluate はコンテナの位置・回転・スケールを反映したワールド座標を返す
+        // （container[0].Evaluate はローカル座標なので、SLを動かす・回すとレールから外れていた）
+        container.Evaluate(0, t, out float3 pos, out float3 tangent, out float3 up);
 
         targetPosition = (Vector3)pos + offset;
 

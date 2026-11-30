@@ -18,6 +18,11 @@ public class EnemyAI : MonoBehaviour
     public float chaseSpeed = 5.5f;
     public float viewDistance = 10.0f;
     [Range(0, 360)] public float viewAngle = 120.0f;
+    [Tooltip("視線を遮るレイヤー（壁・床・箱など）。プレイヤーのレイヤーも含めておくこと")]
+    public LayerMask sightBlockMask = ~(1 << 2); // Ignore Raycast 以外すべて
+    [Tooltip("目の高さ（Enemy の位置から上へ）")]
+    public float eyeHeight = 1.0f;
+    private Collider playerCollider;
     public float searchDuration = 3.0f;
     public float foundStopTime = 1.5f;    // 発見してから走り出すまで立ち止まる時間（終わったら Run トリガー）
     public float foundTurnSpeed = 8.0f;   // 発見中にプレイヤーの方を向く速さ
@@ -25,6 +30,9 @@ public class EnemyAI : MonoBehaviour
     [Header("攻撃設定")]
     public int attackDamage = 1;       // ダメージ量
     public float attackCooldown = 1.0f; // 攻撃後に敵が止まる時間（秒）
+
+    // Eye Light に自動で付く「見つかるほど明るくなる」制御（設定は DangerLight 側）
+    private DangerLight dangerLight;
 
     [HideInInspector] public NavMeshAgent agent;
     private IEnemyState currentState;
@@ -44,6 +52,8 @@ public class EnemyAI : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
 
+        dangerLight = DangerLight.For(eyeLight);
+
         if (player == null)
         {
             GameObject playerObj = GameObject.FindWithTag("Player");
@@ -58,6 +68,16 @@ public class EnemyAI : MonoBehaviour
         // 実際の移動速度をアニメーションに渡す（Idle ⇔ Patroll の切り替え用）
         if (animator != null && agent != null)
             animator.SetFloat(SpeedHash, agent.velocity.magnitude);
+
+        // 今の状態をライトに知らせる（色は全員の状態から DangerLight が決める）
+        if (dangerLight != null)
+        {
+            DangerLight.Mode mode =
+                currentState is ChaseState ? DangerLight.Mode.Chase :
+                currentState is LostState ? DangerLight.Mode.Search :
+                DangerLight.Mode.Calm;
+            dangerLight.Report(this, mode);
+        }
 
         // 攻撃直後の硬直中は追跡や移動の処理を行わない
         if (isStopped) return;
@@ -104,6 +124,29 @@ public class EnemyAI : MonoBehaviour
         isStopped = false;
     }
 
+    /// <summary>
+    /// 警報：見えていなくてもプレイヤーへ向かわせ、見失っても諦めない。
+    /// 既に追跡中ならそのまま「諦めない」に切り替えるだけ（発見アニメをやり直さない）。
+    /// </summary>
+    public void AlertToPlayer()
+    {
+        if (player == null)
+        {
+            GameObject playerObj = GameObject.FindWithTag("Player");
+            if (playerObj != null) player = playerObj.transform;
+        }
+
+        if (player == null) return;
+
+        if (currentState is ChaseState chase)
+        {
+            chase.Relentless = true;
+            return;
+        }
+
+        ChangeState(new ChaseState(relentless: true));
+    }
+
     public void ChangeState(IEnemyState newState)
     {
         currentState?.Exit(this);
@@ -120,14 +163,46 @@ public class EnemyAI : MonoBehaviour
 
         if (distanceToPlayer > viewDistance) return false;
 
-        if (Vector3.Angle(transform.forward, dirToPlayer) < viewAngle / 2f)
+        if (Vector3.Angle(transform.forward, dirToPlayer) >= viewAngle / 2f) return false;
+
+        return HasLineOfSight();
+    }
+
+    /// <summary>
+    /// 目からプレイヤーの体の中心まで、視線を遮る物（壁・床・箱など）が無いか。
+    /// 最初に当たった物がプレイヤーなら見えている。トリガーは無視する。
+    /// </summary>
+    private bool HasLineOfSight()
+    {
+        Vector3 eye = transform.position + Vector3.up * eyeHeight;
+        Vector3 targetPoint = PlayerCenter();
+        Vector3 toTarget = targetPoint - eye;
+        float distance = toTarget.magnitude;
+
+        if (distance < 0.01f) return true;
+
+        RaycastHit[] hits = Physics.RaycastAll(eye, toTarget / distance, distance, sightBlockMask, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit hit in hits)
         {
-            if (!Physics.Raycast(transform.position + Vector3.up, dirToPlayer, distanceToPlayer, LayerMask.GetMask("Obstacle")))
-            {
-                return true;
-            }
+            // 自分の体は無視
+            if (hit.transform.IsChildOf(transform)) continue;
+
+            // 最初に当たったのがプレイヤーなら見えている、それ以外なら遮られている
+            return hit.transform.IsChildOf(player);
         }
-        return false;
+
+        // 何にも当たらなかった（プレイヤーにコライダーが無い等）＝遮る物は無い
+        return true;
+    }
+
+    private Vector3 PlayerCenter()
+    {
+        if (playerCollider == null && player != null)
+            playerCollider = player.GetComponentInChildren<Collider>();
+
+        return playerCollider != null ? playerCollider.bounds.center : player.position + Vector3.up;
     }
 
     public void MoveToNextWaypoint()
@@ -151,7 +226,14 @@ public class EnemyAI : MonoBehaviour
 
     public void SetLightColor(Color color)
     {
-        if (eyeLight != null) eyeLight.color = color;
+        // DangerLight があるときは色は全員の状態から決まるので、ここでは変えない
+        if (dangerLight == null && eyeLight != null) eyeLight.color = color;
+    }
+
+    /// <summary>発見されるたびに呼ぶ：Eye Light を1段階明るくする</summary>
+    public void RaiseAlert()
+    {
+        if (dangerLight != null) dangerLight.OnFound(this);
     }
 
     // 発見した: Found を再生 → 終わったら Running

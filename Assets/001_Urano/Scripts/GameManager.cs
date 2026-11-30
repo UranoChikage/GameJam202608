@@ -109,6 +109,10 @@ public class GameManager : MonoBehaviour
         }
 
         Time.timeScale = 0f;
+
+        // ゲームパッドで開いたときは、十字キー/スティックで選べるよう最初のボタンを選択しておく
+        if (GameInput.UsingGamepad && EventSystem.current != null && closeOptionsButton != null)
+            EventSystem.current.SetSelectedGameObject(closeOptionsButton.gameObject);
     }
 
     /// <summary>オプションメニューを閉じる。</summary>
@@ -212,7 +216,8 @@ public class GameManager : MonoBehaviour
     }
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        // Esc / Start(Options)
+        if (GameInput.PausePressed)
         {
             if (optionsPanel != null)
             {
