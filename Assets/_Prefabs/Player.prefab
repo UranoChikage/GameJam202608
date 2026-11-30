@@ -169,13 +169,15 @@ MonoBehaviour:
   groundMask:
     serializedVersion: 2
     m_Bits: 16
-  jumpForce: 7
+  jumpForce: 8
   coyoteTime: 0.12
   jumpBufferTime: 0.12
-  riseGravityMultiplier: 1.25
+  riseGravityMultiplier: 1.5
   fallGravityMultiplier: 2.5
   lowJumpGravityMultiplier: 2.5
   maxFallSpeed: 25
+  airAcceleration: 8
+  airDeceleration: 1
   crouchHeight: 1
   crouchSpeed: 10
   crouchMoveSpeed: 2.5

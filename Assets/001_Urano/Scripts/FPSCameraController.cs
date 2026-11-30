@@ -34,6 +34,12 @@ public class FPSCameraController : MonoBehaviour
     [Tooltip("最大落下速度")]
     [SerializeField, Min(0f)] private float maxFallSpeed = 25f;
 
+    [Header("空中制御（慣性）")]
+    [Tooltip("空中で入力方向へ速度を寄せる加速度（小さいほど慣性が強い）")]
+    [SerializeField, Min(0f)] private float airAcceleration = 8f;
+    [Tooltip("空中で入力が無いときの減速度（0なら跳んだ勢いを保ったまま）")]
+    [SerializeField, Min(0f)] private float airDeceleration = 1f;
+
     [Header("しゃがみ")]
     [SerializeField] private float crouchHeight = 1f;
     [SerializeField] private float crouchSpeed = 8f;
@@ -66,6 +72,8 @@ public class FPSCameraController : MonoBehaviour
     private float groundIgnoreTimer;
     private bool isCrouching;
     private Vector3 knockbackVelocity;
+    // 前回Move()で速度に加えたノックバック分（実速度から自力移動分を逆算するため）
+    private Vector3 appliedKnockback;
     private IMovingPlatform currentPlatform;
 
     [Header("ノックバック")]
@@ -284,14 +292,40 @@ public class FPSCameraController : MonoBehaviour
         Vector3 targetVelocity =
             moveInput * currentSpeed;
 
-        targetVelocity += knockbackVelocity;
-
         Vector3 velocity = rb.linearVelocity;
 
-        velocity.x = targetVelocity.x;
-        velocity.z = targetVelocity.z;
+        Vector3 horizontal;
+
+        if (isGrounded)
+        {
+            // 地上は入力どおりに即座に動く
+            horizontal = targetVelocity;
+        }
+        else
+        {
+            // 空中は現在の水平速度（壁に当たって止まった分も反映される）から
+            // 入力方向へ少しずつ寄せることで、跳んだ勢いを保つ
+            horizontal = new Vector3(velocity.x, 0f, velocity.z) - appliedKnockback;
+
+            float rate =
+                moveInput.sqrMagnitude > 0.01f
+                    ? airAcceleration
+                    : airDeceleration;
+
+            horizontal = Vector3.MoveTowards(
+                horizontal,
+                targetVelocity,
+                rate * Time.fixedDeltaTime
+            );
+        }
+
+        velocity.x = horizontal.x + knockbackVelocity.x;
+        velocity.z = horizontal.z + knockbackVelocity.z;
 
         rb.linearVelocity = velocity;
+
+        appliedKnockback =
+            new Vector3(knockbackVelocity.x, 0f, knockbackVelocity.z);
 
         knockbackVelocity = Vector3.MoveTowards(
             knockbackVelocity,

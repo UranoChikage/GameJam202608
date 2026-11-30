@@ -6,6 +6,7 @@ public class PatrolState : IEnemyState
     public void Enter(EnemyAI enemy)
     {
         enemy.agent.speed = enemy.patrolSpeed;
+        enemy.StopChaseAnimation();
         enemy.MoveToNextWaypoint();
     }
 
@@ -34,17 +35,41 @@ public class PatrolState : IEnemyState
 // ChaseState（追跡状態）の Update メソッド部分
 public class ChaseState : IEnemyState
 {
+    private bool isFinding;   // 発見アニメ中（立ち止まっている）
+    private float foundTimer;
+
     public void Enter(EnemyAI enemy)
     {
         enemy.agent.speed = enemy.chaseSpeed;
         enemy.SetLightColor(Color.red);
         enemy.PlayDetectSound();
+        enemy.PlayFoundAnimation();
+
+        // 発見アニメが終わるまでその場で立ち止まる
+        isFinding = true;
+        foundTimer = enemy.foundStopTime;
+        enemy.SetAgentStopped(true);
     }
 
     public void Update(EnemyAI enemy)
     {
         // 攻撃直後の硬直中は追跡を止める
         if (enemy.IsStopped) return;
+
+        if (isFinding)
+        {
+            enemy.SetAgentStopped(true);
+            enemy.FacePlayer();
+
+            foundTimer -= Time.deltaTime;
+            if (foundTimer > 0f)
+                return;
+
+            // 待ち終了 ➔ Run トリガーで Running へ、走り出す
+            isFinding = false;
+            enemy.PlayRunAnimation();
+            enemy.SetAgentStopped(false);
+        }
 
         if (enemy.CanSeePlayer())
         {
@@ -60,7 +85,10 @@ public class ChaseState : IEnemyState
         }
     }
 
-    public void Exit(EnemyAI enemy) { }
+    public void Exit(EnemyAI enemy)
+    {
+        if (isFinding) enemy.SetAgentStopped(false);
+    }
 }
 
 // 3. 見失う状態（Lost）
@@ -72,6 +100,7 @@ public class LostState : IEnemyState
     {
         enemy.agent.speed = enemy.patrolSpeed;
         enemy.SetLightColor(Color.magenta); // 探索色：紫
+        enemy.StopChaseAnimation();
         timer = enemy.searchDuration;       // 探索カウントダウン開始
     }
 

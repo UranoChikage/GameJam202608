@@ -6,6 +6,13 @@ public class StartPoint : MonoBehaviour
 
     private void Start()
     {
+        // Editor の「ここからプレイ」で開始位置が指定されていれば、スタート地点ごとそこへ移す
+        // （死んだときのリスポーンもテスト地点からになる）
+        if (PlayFromHereOverride.TryGet(gameObject.scene.path, out Vector3 position, out float yaw))
+        {
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+        }
+
         PlacePlayerHere();
     }
 
